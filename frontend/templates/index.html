@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CryptoAnalyzer">
+<meta name="application-name" content="Crypto Analyzer Pro">
+<meta name="theme-color" content="#0066ff" id="themeColorMeta">
+<meta name="msapplication-TileColor" content="#0066ff">
+<meta name="msapplication-TileImage" content="/static/icons/icon-144x144.png">
+<meta name="description" content="Plataforma profissional de análise técnica de criptomoedas">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/icons/favicon-16x16.png">
+<link rel="shortcut icon" href="/static/icons/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="/static/icons/icon-152x152.png">
+<link rel="apple-touch-icon" sizes="192x192" href="/static/icons/icon-192x192.png">
+<title>Crypto Analyzer Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- ── PWA SPLASH SCREEN ─────────────────────────────────────────────────── -->
+<div id="pwaSplash">
+  <div class="splash-logo">◈</div>
+  <div class="splash-title">CRYPTO ANALYZER</div>
+  <div class="splash-sub">PRO · v1.0</div>
+  <div class="splash-bar"><div class="splash-fill"></div></div>
+</div>
+
+<!-- ── OFFLINE BAR ──────────────────────────────────────────────────────── -->
+<div id="networkOfflineBar" class="offline-bar" style="display:none">
+  <span class="offline-icon">⚡</span>
+  <span>Sem conexão — exibindo dados em cache</span>
+</div>
+
+<!-- ── PWA INSTALL BANNER ────────────────────────────────────────────────── -->
+<div id="pwaInstallBanner" class="pwa-banner" style="display:none">
+  <div class="pwa-banner-icon">◈</div>
+  <div class="pwa-install-text">
+    <strong>Instalar Crypto Analyzer Pro</strong>
+    <span>Acesse como app — funciona offline</span>
+  </div>
+  <button id="pwaInstallBtn" class="pwa-install-btn">Instalar</button>
+  <button id="pwaDismissBtn" class="pwa-dismiss-btn" title="Fechar">✕</button>
+</div>
+
+<!-- ── PWA UPDATE BANNER ─────────────────────────────────────────────────── -->
+<div id="pwaUpdateBanner" class="pwa-update-banner" style="display:none">
+  <span>🔄 Nova versão disponível</span>
+  <button onclick="updateSW()" class="pwa-update-btn">Atualizar agora</button>
+</div>
+
+<!-- ── SIDEBAR ──────────────────────────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <span class="logo-icon">◈</span>
+      <div>
+        <div class="logo-title">CRYPTO</div>
+        <div class="logo-sub">ANALYZER PRO</div>
+      </div>
+    </div>
+    <button class="sidebar-toggle" id="sidebarToggle" title="Recolher menu">‹</button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button class="nav-item active" data-view="dashboard" onclick="showView('dashboard', this)">
+      <span class="nav-icon">⬡</span><span class="nav-label">Dashboard</span>
+    </button>
+    <button class="nav-item" data-view="analyzer" onclick="showView('analyzer', this)">
+      <span class="nav-icon">◎</span><span class="nav-label">Analisador</span>
+    </button>
+    <button class="nav-item" data-view="alerts" onclick="showView('alerts', this)">
+      <span class="nav-icon">◉</span><span class="nav-label">Alertas</span>
+    </button>
+    <button class="nav-item" data-view="history" onclick="showView('history', this)">
+      <span class="nav-icon">⊙</span><span class="nav-label">Histórico</span>
+    </button>
+    <button class="nav-item" data-view="settings" onclick="showView('settings', this)">
+      <span class="nav-icon">⊕</span><span class="nav-label">Configurações</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+      <span id="themeIcon">☀</span>
+      <span id="themeLabel">Modo Escuro</span>
+    </button>
+  </div>
+</aside>
+
+<!-- ── MAIN CONTENT ──────────────────────────────────────────────────────── -->
+<main class="main-content" id="mainContent">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+      <div class="market-ticker" id="marketTicker">
+        <span class="ticker-loading">Carregando preços...</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="connection-status" id="connStatus">
+        <span class="status-dot"></span>
+        <span id="connLabel">Conectando...</span>
+      </div>
+      <div class="live-time" id="liveTime"></div>
+    </div>
+  </header>
+
+  <!-- ── DASHBOARD VIEW ── -->
+  <section class="view active" id="view-dashboard">
+    <div class="view-header">
+      <h1>Dashboard</h1>
+      <div class="view-actions">
+        <button class="btn btn-outline" onclick="refreshDashboard()">↻ Atualizar</button>
+      </div>
+    </div>
+
+    <!-- Quick Analysis Bar -->
+    <div class="quick-bar">
+      <div class="quick-select">
+        <select id="dashSymbol" class="select-control" onchange="quickAnalyze()">
+          <option value="BTCUSDT">BTC/USDT</option>
+          <option value="ETHUSDT">ETH/USDT</option>
+          <option value="BNBUSDT">BNB/USDT</option>
+          <option value="SOLUSDT">SOL/USDT</option>
+          <option value="XRPUSDT">XRP/USDT</option>
+          <option value="ADAUSDT">ADA/USDT</option>
+          <option value="DOGEUSDT">DOGE/USDT</option>
+          <option value="AVAXUSDT">AVAX/USDT</option>
+          <option value="DOTUSDT">DOT/USDT</option>
+          <option value="LINKUSDT">LINK/USDT</option>
+        </select>
+        <select id="dashTimeframe" class="select-control" onchange="quickAnalyze()">
+          <option value="1m">1 Minuto</option>
+          <option value="5m">5 Minutos</option>
+          <option value="15m">15 Minutos</option>
+          <option value="30m">30 Minutos</option>
+          <option value="1h" selected>1 Hora</option>
+          <option value="4h">4 Horas</option>
+          <option value="1d">1 Dia</option>
+          <option value="1w">1 Semana</option>
+        </select>
+        <button class="btn btn-primary" onclick="quickAnalyze()">◎ Analisar</button>
+        <button class="btn btn-accent" onclick="deepAnalyze()">⬡ Análise Completa</button>
+      </div>
+      <div class="update-control">
+        <label>Atualizar a cada:</label>
+        <select id="updateInterval" class="select-control select-sm" onchange="changeUpdateInterval()">
+          <option value="5">5s</option>
+          <option value="10">10s</option>
+          <option value="30">30s</option>
+          <option value="60">1min</option>
+          <option value="300">5min</option>
+          <option value="0">Manual</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Signal Banner -->
+    <div class="signal-banner" id="signalBanner" style="display:none">
+      <div class="signal-main">
+        <div class="signal-badge" id="signalBadge">—</div>
+        <div class="signal-details">
+          <div class="signal-symbol" id="signalSymbol">—</div>
+          <div class="signal-meta">
+            <span>Força: <strong id="signalStrength">—</strong></span>
+            <span>Tendência: <strong id="signalTrend">—</strong></span>
+            <span>Risco: <strong id="signalRisk">—</strong></span>
+          </div>
+        </div>
+      </div>
+      <div class="signal-price">
+        <div class="price-current" id="signalPrice">—</div>
+        <div class="price-change" id="signalChange">—</div>
+      </div>
+    </div>
+
+    <!-- Chart Area -->
+    <div class="chart-section">
+      <div class="chart-header">
+        <div class="chart-title" id="chartTitle">Selecione um par e clique em Analisar</div>
+        <div class="chart-controls">
+          <button class="chart-type-btn active" onclick="setChartType('candlestick', this)">Candle</button>
+          <button class="chart-type-btn" onclick="setChartType('line', this)">Linha</button>
+          <div class="chart-legend" id="chartLegend"></div>
+        </div>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="priceChart" width="100%" height="100%"></canvas>
+        <div class="chart-loading" id="chartLoading">
+          <div class="loading-spinner"></div>
+          <span>Carregando gráfico...</span>
+        </div>
+        <div class="chart-empty" id="chartEmpty">
+          <div class="empty-icon">◎</div>
+          <div>Selecione um par e clique em <strong>Analisar</strong></div>
+        </div>
+      </div>
+      <div class="volume-wrapper">
+        <canvas id="volumeChart" width="100%" height="100%"></canvas>
+      </div>
+    </div>
+
+    <!-- Indicators Grid -->
+    <div class="indicators-grid" id="indicatorsGrid" style="display:none">
+
+      <div class="indicator-card">
+        <div class="ind-label">RSI (14)</div>
+        <div class="ind-value rsi-value" id="indRsi">—</div>
+        <div class="ind-rsi-bar"><div class="ind-rsi-fill" id="indRsiFill"></div></div>
+        <div class="ind-status" id="indRsiStatus">—</div>
+        <div class="ind-mini-chart"><canvas id="rsiChart"></canvas></div>
+      </div>
+
+      <div class="indicator-card">
+        <div class="ind-label">MACD</div>
+        <div class="ind-value" id="indMacd">—</div>
+        <div class="ind-status" id="indMacdStatus">—</div>
+        <div class="ind-mini-chart"><canvas id="macdChart"></canvas></div>
+      </div>
+
+      <div class="indicator-card">
+        <div class="ind-label">EMA 9 / EMA 21</div>
+        <div class="ind-value" id="indEma" style="font-size:13px;line-height:1.6">—</div>
+        <div class="ind-status" id="indEmaStatus">—</div>
+      </div>
+
+      <div class="indicator-card">
+        <div class="ind-label">Bollinger Bands</div>
+        <div class="ind-value" id="indBB" style="font-size:13px;line-height:1.6">—</div>
+        <div class="ind-status" id="indBBStatus">—</div>
+      </div>
+
+      <div class="indicator-card">
+        <div class="ind-label">Volume 24h</div>
+        <div class="ind-value" id="indVolume">—</div>
+        <div class="ind-status" id="indVolStatus">—</div>
+      </div>
+
+      <div class="indicator-card">
+        <div class="ind-label">Stochastic K/D</div>
+        <div class="ind-value" id="indStoch">—</div>
+        <div class="ind-status" id="indStochStatus">—</div>
+      </div>
+
+      <div class="indicator-card ind-card-support">
+        <div class="ind-label">Suporte</div>
+        <div class="ind-value" id="indSupport" style="color:var(--buy)">—</div>
+        <div class="ind-status" style="color:var(--buy)">Nível de compra</div>
+      </div>
+
+      <div class="indicator-card ind-card-resist">
+        <div class="ind-label">Resistência</div>
+        <div class="ind-value" id="indResist" style="color:var(--sell)">—</div>
+        <div class="ind-status" style="color:var(--sell)">Nível de venda</div>
+      </div>
+
+    </div>
+
+    <!-- Signals List -->
+    <div class="signals-section" id="signalsSection" style="display:none">
+      <h3>Sinais Detectados</h3>
+      <div class="signals-list" id="signalsList"></div>
+    </div>
+  </section>
+
+  <!-- ── ANALYZER VIEW ── -->
+  <section class="view" id="view-analyzer">
+    <div class="view-header">
+      <h1>Analisador Avançado</h1>
+    </div>
+    
+    <div class="analyzer-grid">
+      <div class="analyzer-panel">
+        <h3>Configuração</h3>
+        <div class="form-group">
+          <label>Par de Moedas</label>
+          <input type="text" id="analyzerSymbol" class="input-control" value="BTCUSDT" 
+                 placeholder="Ex: BTCUSDT" oninput="this.value=this.value.toUpperCase()">
+        </div>
+        <div class="form-group">
+          <label>Timeframe</label>
+          <select id="analyzerTf" class="select-control">
+            <option value="1m">1 Minuto</option>
+            <option value="5m">5 Minutos</option>
+            <option value="15m">15 Minutos</option>
+            <option value="30m">30 Minutos</option>
+            <option value="1h" selected>1 Hora</option>
+            <option value="4h">4 Horas</option>
+            <option value="1d">1 Dia</option>
+            <option value="1w">1 Semana</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="runAnalysis()">◎ Analisar</button>
+        <button class="btn btn-accent btn-full mt8" onclick="runDeepAnalysis()">⬡ Análise Profunda</button>
+        <button class="btn btn-outline btn-full mt8" onclick="addToFavorites()">★ Adicionar aos Favoritos</button>
+      </div>
+
+      <div class="analyzer-panel analyzer-result" id="analyzerResult">
+        <div class="result-placeholder">
+          <div class="empty-icon">◎</div>
+          <p>Configure e clique em Analisar</p>
+        </div>
+      </div>
+
+      <div class="analyzer-panel" id="deepResult" style="display:none">
+        <h3>Análise Multi-Timeframe</h3>
+        <div id="deepContent"></div>
+      </div>
+    </div>
+
+    <div class="favorites-section">
+      <h3>Favoritos</h3>
+      <div class="favorites-list" id="favoritesList"></div>
+    </div>
+  </section>
+
+  <!-- ── ALERTS VIEW ── -->
+  <section class="view" id="view-alerts">
+    <div class="view-header">
+      <h1>Alertas</h1>
+    </div>
+
+    <div class="alerts-layout">
+      <div class="alert-create-panel">
+        <h3>Criar Alerta</h3>
+        <div class="form-group">
+          <label>Par</label>
+          <input type="text" id="alertSymbol" class="input-control" value="BTCUSDT"
+                 oninput="this.value=this.value.toUpperCase()">
+        </div>
+        <div class="form-group">
+          <label>Tipo</label>
+          <select id="alertType" class="select-control">
+            <option value="rsi">RSI</option>
+            <option value="price">Preço</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Condição</label>
+          <select id="alertCondition" class="select-control">
+            <option value="above">Acima de</option>
+            <option value="below">Abaixo de</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Valor</label>
+          <input type="number" id="alertValue" class="input-control" value="70" step="any">
+        </div>
+        <button class="btn btn-primary btn-full" onclick="createAlert()">+ Criar Alerta</button>
+
+        <div class="alert-presets">
+          <div class="preset-label">Presets rápidos:</div>
+          <button class="preset-btn" onclick="setAlertPreset('rsi','above',70)">RSI &gt; 70</button>
+          <button class="preset-btn" onclick="setAlertPreset('rsi','below',30)">RSI &lt; 30</button>
+          <button class="preset-btn" onclick="setAlertPreset('rsi','above',80)">RSI &gt; 80</button>
+          <button class="preset-btn" onclick="setAlertPreset('rsi','below',20)">RSI &lt; 20</button>
+        </div>
+      </div>
+
+      <div class="alerts-list-panel">
+        <h3>Alertas Ativos</h3>
+        <div id="alertsList" class="alerts-list"></div>
+      </div>
+    </div>
+
+    <!-- Alert notifications area -->
+    <div id="alertNotifications" class="alert-notifications"></div>
+  </section>
+
+  <!-- ── HISTORY VIEW ── -->
+  <section class="view" id="view-history">
+    <div class="view-header">
+      <h1>Histórico de Análises</h1>
+      <button class="btn btn-outline" onclick="loadHistory()">↻ Atualizar</button>
+    </div>
+    <div class="history-table-wrap">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Par</th>
+            <th>TF</th>
+            <th>Sinal</th>
+            <th>Força</th>
+            <th>Tendência</th>
+            <th>RSI</th>
+            <th>Risco</th>
+            <th>Data</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <tr><td colspan="8" class="td-empty">Carregando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ── SETTINGS VIEW ── -->
+  <section class="view" id="view-settings">
+    <div class="view-header">
+      <h1>Configurações</h1>
+    </div>
+    <div class="settings-grid">
+      <div class="settings-card">
+        <h3>Aparência</h3>
+        <div class="setting-row">
+          <label>Tema</label>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="themeLight" onclick="setTheme('light')">☀ Claro</button>
+            <button class="toggle-btn" id="themeDark" onclick="setTheme('dark')">☾ Escuro</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h3>Atualização</h3>
+        <div class="setting-row">
+          <label>Intervalo (segundos)</label>
+          <input type="number" id="settingInterval" class="input-control input-sm" value="5" min="5" max="300">
+        </div>
+        <button class="btn btn-primary mt8" onclick="saveSettings()">Salvar</button>
+      </div>
+
+      <div class="settings-card">
+        <h3>Padrões</h3>
+        <div class="setting-row">
+          <label>Par Padrão</label>
+          <input type="text" id="settingSymbol" class="input-control input-sm" value="BTCUSDT">
+        </div>
+        <div class="setting-row">
+          <label>Timeframe Padrão</label>
+          <select id="settingTf" class="select-control select-sm">
+            <option value="1h" selected>1h</option>
+            <option value="4h">4h</option>
+            <option value="1d">1d</option>
+          </select>
+        </div>
+        <button class="btn btn-primary mt8" onclick="saveSettings()">Salvar</button>
+      </div>
+
+      <div class="settings-card">
+        <h3>Sobre</h3>
+        <div class="about-info">
+          <div class="about-logo">◈ CRYPTO ANALYZER PRO</div>
+          <div class="about-version">Versão 1.0</div>
+          <div class="about-apis">
+            <span class="api-badge">Binance API</span>
+            <span class="api-badge">CoinGecko API</span>
+            <span class="api-badge">SQLite</span>
+          </div>
+          <p>Plataforma local de análise técnica de criptomoedas. Acesse por:</p>
+          <code id="serverAddr">http://localhost:5000</code>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── PWA MOBILE BOTTOM NAV ─────────────────────────────────────────────── -->
+<nav class="pwa-bottom-nav" id="pwaBottomNav">
+  <button class="pwa-bottom-nav-item active" data-view="dashboard" onclick="showView('dashboard', this); syncBottomNav(this)">
+    <span class="bnav-icon">⬡</span>
+    <span>Dashboard</span>
+  </button>
+  <button class="pwa-bottom-nav-item" data-view="analyzer" onclick="showView('analyzer', this); syncBottomNav(this)">
+    <span class="bnav-icon">◎</span>
+    <span>Analisar</span>
+  </button>
+  <button class="pwa-bottom-nav-item" data-view="alerts" onclick="showView('alerts', this); syncBottomNav(this)">
+    <span class="bnav-icon">◉</span>
+    <span>Alertas</span>
+  </button>
+  <button class="pwa-bottom-nav-item" data-view="history" onclick="showView('history', this); syncBottomNav(this)">
+    <span class="bnav-icon">⊙</span>
+    <span>Histórico</span>
+  </button>
+  <button class="pwa-bottom-nav-item" data-view="settings" onclick="showView('settings', this); syncBottomNav(this)">
+    <span class="bnav-icon">⊕</span>
+    <span>Config</span>
+  </button>
+</nav>
+
+<!-- ── DEEP ANALYSIS MODAL ── -->
+<div class="modal-overlay" id="deepModal" onclick="closeDeepModal(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>⬡ Análise Completa</h2>
+      <button class="modal-close" onclick="closeDeepModal()">✕</button>
+    </div>
+    <div class="modal-body" id="deepModalContent">
+      <div class="loading-spinner"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST NOTIFICATIONS ── -->
+<div id="toastContainer" class="toast-container"></div>
+
+<!-- ── PWA INSTALL BANNER ── -->
+<div class="pwa-install-banner" id="pwaInstallBanner" style="display:none">
+  <div class="pwa-install-icon">◈</div>
+  <div class="pwa-install-text">
+    <strong>Instalar como app</strong>
+    <span>Acesse sem navegador, funciona offline</span>
+  </div>
+  <button class="pwa-install-btn" id="pwaInstallBtn">Instalar</button>
+  <button class="pwa-dismiss-btn" id="pwaDismissBtn" title="Fechar">✕</button>
+</div>
+
+<!-- ── PWA UPDATE BANNER ── -->
+<div class="pwa-update-banner" id="pwaUpdateBanner" style="display:none">
+  <span>Nova versão disponível</span>
+  <button onclick="updateSW()">Atualizar</button>
+  <button onclick="document.getElementById('pwaUpdateBanner').style.display='none'">✕</button>
+</div>
+
+<!-- ── NETWORK STATUS INDICATOR ── -->
+<div class="network-offline-bar" id="networkOfflineBar" style="display:none">
+  ⚡ Modo offline — exibindo dados em cache
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="/static/js/charts.js"></script>
+<script src="/static/js/app.js"></script>
+<script src="/static/js/pwa.js"></script>
+</body>
+</html>

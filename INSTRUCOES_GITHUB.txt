@@ -1,0 +1,42 @@
+CRYPTO ANALYZER PRO - INSTRUCOES
+=================================
+
+USO LOCAL (no seu computador)
+------------------------------
+1. pip install -r requirements.txt
+2. python server.py
+3. Abra: http://localhost:5000
+
+DEPLOY NO RENDER (online 24h)
+------------------------------
+1. Suba o codigo no GitHub (raiz do repo, nao subpasta)
+2. Acesse https://render.com e faca login
+3. Clique em "New" > "Web Service"
+4. Conecte seu repositorio GitHub
+5. Configure:
+     Name:          crypto-analyzer-pro
+     Runtime:       Python 3
+     Build Command: pip install -r requirements.txt
+     Start Command: gunicorn wsgi:app --workers 2 --timeout 120 --bind 0.0.0.0:$PORT
+6. Clique em "Create Web Service"
+7. Aguarde o deploy (2-3 minutos)
+8. Acesse a URL gerada: https://crypto-analyzer-pro.onrender.com
+
+IMPORTANTE SOBRE O RENDER GRATUITO
+------------------------------------
+- O plano gratuito "adormece" apos 15min sem uso
+- Na primeira visita pode demorar 30-60 segundos para acordar
+- Para manter sempre ativo: use o plano pago ($7/mes)
+- O banco SQLite e resetado a cada deploy (dados nao persistem)
+
+ESTRUTURA DE ARQUIVOS NECESSARIA NO GITHUB
+-------------------------------------------
+A raiz do repositorio deve conter:
+  README.md
+  server.py        <- uso local
+  wsgi.py          <- usado pelo Render/gunicorn
+  render.yaml      <- configuracao automatica do Render
+  requirements.txt <- inclui gunicorn
+  backend/
+  frontend/
+  .gitignore       <- exclui database.db e __pycache__
